@@ -1,0 +1,58 @@
+# Semana 08 · API Tienda Tech
+
+Documentación de 11 endpoints, mostrados en tarjetas en `api.html` y probados con `fetch` contra [DummyJSON](https://dummyjson.com).
+
+## Los 11 casos de uso
+
+| N.º | Caso | Recurso | Operación | Endpoint |
+|----:|------|---------|-----------|----------|
+| 1 | El cliente abre la tienda y ve todos los productos | productos | Leer (lista) | `GET /productos` |
+| 2 | El cliente abre el detalle de un producto | productos | Leer (uno) | `GET /productos/{id}` |
+| 3 | El cliente escribe «teclado» en el buscador | productos | Leer (búsqueda) | `GET /productos?buscar={texto}` |
+| 4 | El cliente filtra el catálogo por una categoría | productos | Leer (filtro) | `GET /productos?categoria={nombre}` |
+| 5 | La tienda muestra el menú de categorías | categorias | Leer (lista) | `GET /categorias` |
+| 6 | El administrador agrega un producto nuevo | productos | Crear | `POST /productos` |
+| 7 | El administrador cambia solo el precio del teclado | productos | Actualizar (una parte) | `PATCH /productos/{id}` |
+| 8 | El administrador elimina un producto descontinuado | productos | Eliminar | `DELETE /productos/{id}` |
+| 9 | El cliente confirma su carrito y se registra el pedido | pedidos | Crear | `POST /pedidos` |
+| 10 | El cliente consulta el estado de su pedido | pedidos | Leer (uno) | `GET /pedidos/{id}` |
+| 11 | El cliente ve todos sus pedidos | pedidos | Leer (lista) | `GET /clientes/{id}/pedidos` |
+
+## Paginación
+
+Prueba del caso 1: `GET /products?limit=5&skip=10`
+
+- `limit=5`: devuelve 5 productos.
+- `skip=10`: omite los primeros 10 resultados antes de devolver la página, así que se ven los productos 11 al 15.
+- Relación con nuestro diseño (`limite` y `pagina`): `skip = (pagina - 1) × limit`. Aquí equivale a la página 3.
+
+## Error 404
+
+Prueba del caso 2: `GET /products/0`, con el botón **▶ Probar error: /products/0**.
+
+DummyJSON responde `HTTP 404` con un JSON `{ "message": "Product with id '0' not found" }`. La tarjeta muestra ese mensaje y confirma que el 404 está documentado en el caso 2.
+
+## Cómo probar
+
+1. Abre **📘 API** desde el carrito con Live Server y pulsa `F12` → **Network**.
+2. Filtra las tarjetas por recurso (productos, categorias, pedidos) y por método (GET, POST, PATCH, DELETE).
+3. Pulsa **▶ Probar en DummyJSON** en cada tarjeta.
+4. En el resultado, revisa la comparación: método, código documentado frente al recibido, y la diferencia con DummyJSON.
+
+**Importante:** DummyJSON simula los cambios. Un `POST` responde con un id nuevo, pero no guarda el producto de forma permanente.
+
+## Comparación: diseño frente a DummyJSON
+
+| N.º | Diseño | DummyJSON | Diferencia |
+|----:|--------|-----------|------------|
+| 1 | `GET /productos?limite&pagina` | `GET /products?limit&skip` | Parámetros distintos. DummyJSON responde un objeto `{ products, total, skip, limit }`, no una lista simple. |
+| 2 | `GET /productos/{id}` | `GET /products/{id}` | Mismos datos, con campos en inglés (`title`, `price`). |
+| 3 | `GET /productos?buscar=` | `GET /products/search?q=` | Ruta aparte y respuesta en `{ products, ... }`. |
+| 4 | `GET /productos?categoria=` | `GET /products/category/{nombre}` | La categoría va en la ruta, no en la consulta. |
+| 5 | `GET /categorias` | `GET /products/category-list` | Devuelve un arreglo de textos, no objetos. |
+| 6 | `POST /productos` | `POST /products/add` | Campos en inglés. Devuelve un id nuevo, pero no guarda el producto. |
+| 7 | `PATCH /productos/{id}` | `PATCH /products/{id}` | Devuelve el producto actualizado, pero el cambio no se guarda. |
+| 8 | `DELETE /productos/{id}` | `DELETE /products/{id}` | Responde 200 con `isDeleted` y `deletedOn`; no lo borra de verdad. |
+| 9 | `POST /pedidos` | `POST /carts/add` | Usa `userId` y `products{id, quantity}`; no tiene el campo `envio`. |
+| 10 | `GET /pedidos/{id}` | `GET /carts/{id}` | Los pedidos se llaman `carts` y no incluyen un estado. |
+| 11 | `GET /clientes/{id}/pedidos` | `GET /carts/user/{id}` | Responde un objeto `{ carts, total, skip, limit }`. |
